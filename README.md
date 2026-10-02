@@ -1,6 +1,6 @@
-# ⚡ Sovereign Automation Hub: n8n Workflows
+# n8n Workflows
 
-> *Centralized n8n workflow definitions for lab orchestration, security automation, infrastructure management, and autonomous incident response within the sovereign lab.*
+> n8n workflow definitions for lab orchestration and automation.
 
 Workflows are the orchestration layer. Every complex operation — from security scans to infrastructure deployment to incident response — is decomposed into modular, reusable n8n workflows that execute autonomously based on schedules, webhooks, or AI agent decisions.
 
