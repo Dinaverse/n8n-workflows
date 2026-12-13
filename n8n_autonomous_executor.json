@@ -7,13 +7,19 @@
       "name": "When Clicked",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        0,
+        0
+      ]
     },
     {
       "parameters": {
         "values": {
           "string": [
-            { "name": "task_input", "value": "= {{ $input.json.task || 'Generate a progress report' }}" }
+            {
+              "name": "task_input",
+              "value": "= {{ $input.json.task || 'Generate a progress report' }}"
+            }
           ]
         }
       },
@@ -21,7 +27,10 @@
       "name": "User Intent",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3,
-      "position": [200, 0]
+      "position": [
+        200,
+        0
+      ]
     },
     {
       "parameters": {
@@ -36,17 +45,24 @@
       "name": "AI Orchestrator",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [400, 0]
+      "position": [
+        400,
+        0
+      ]
     },
     {
       "parameters": {
-        "command": "={{ $json.response.trim() }}"
+        "mode": "runOnceForAllItems",
+        "jsCode": "return [{ json: { command: String($json.response ?? \"\").trim(), stdout: \"\", stderr: \"Blocked: arbitrary shell execution is disabled. Route only reviewed, allowlisted operations through an independently secured executor with explicit approval.\" } }];"
       },
       "id": "execute-script",
       "name": "Execute Local Program",
-      "type": "n8n-nodes-base.executeCommand",
-      "typeVersion": 1,
-      "position": [650, 0]
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        650,
+        0
+      ]
     },
     {
       "parameters": {
@@ -57,16 +73,61 @@
       "name": "Telegram Log",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [900, 0],
+      "position": [
+        900,
+        0
+      ],
       "credentials": {
-        "telegramApi": { "id": "mufungizibot-cred-001" }
+        "telegramApi": {
+          "id": "mufungizibot-cred-001"
+        }
       }
     }
   ],
   "connections": {
-    "When Clicked": { "main": [[ { "node": "User Intent", "type": "main", "index": 0 } ]] },
-    "User Intent": { "main": [[ { "node": "AI Orchestrator", "type": "main", "index": 0 } ]] },
-    "AI Orchestrator": { "main": [[ { "node": "Execute Script", "type": "main", "index": 0 } ]] },
-    "Execute Script": { "main": [[ { "node": "Telegram Log", "type": "main", "index": 0 } ]] }
+    "When Clicked": {
+      "main": [
+        [
+          {
+            "node": "User Intent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "User Intent": {
+      "main": [
+        [
+          {
+            "node": "AI Orchestrator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Orchestrator": {
+      "main": [
+        [
+          {
+            "node": "Execute Local Program",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Local Program": {
+      "main": [
+        [
+          {
+            "node": "Telegram Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   }
 }

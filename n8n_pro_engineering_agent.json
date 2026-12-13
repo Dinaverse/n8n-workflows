@@ -7,7 +7,10 @@
       "name": "Manual Input",
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "position": [-300, 0],
+      "position": [
+        -300,
+        0
+      ],
       "pinData": {
         "main": [
           [
@@ -30,7 +33,10 @@
       "name": "Telegram Command",
       "type": "n8n-nodes-telegram-polling.telegramPollingTrigger",
       "typeVersion": 1,
-      "position": [-300, -200],
+      "position": [
+        -300,
+        -200
+      ],
       "credentials": {
         "telegramApi": {
           "id": "mufungizibot-cred-001"
@@ -52,7 +58,10 @@
       "name": "Input Resolver",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3,
-      "position": [-50, 0]
+      "position": [
+        -50,
+        0
+      ]
     },
     {
       "parameters": {
@@ -67,7 +76,10 @@
       "name": "AI Logic (Ollama)",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.1,
-      "position": [150, 0]
+      "position": [
+        150,
+        0
+      ]
     },
     {
       "parameters": {
@@ -85,17 +97,24 @@
       "name": "Is Command?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
-      "position": [400, 0]
+      "position": [
+        400,
+        0
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const raw = $json.response;\nconst command = raw.split(/MESSAGE:/i)[1]?.trim() || raw;\nconst { execSync } = require('child_process');\n\ntry {\n  const stdout = execSync(command).toString();\n  return [{ stdout, stderr: '', command }];\n} catch (error) {\n  return [{ stdout: '', stderr: error.message, command }];\n}"
+        "mode": "runOnceForAllItems",
+        "jsCode": "const raw = String($json.response ?? \"\");\nconst command = raw.split(/MESSAGE:/i)[1]?.trim() || raw;\nreturn [{ json: { command, stdout: \"\", stderr: \"Blocked: arbitrary shell execution is disabled. Route only reviewed, allowlisted operations through an independently secured executor with explicit approval.\" } }];"
       },
       "id": "execute-command",
       "name": "Execute Script",
       "type": "n8n-nodes-base.code",
-      "typeVersion": 1,
-      "position": [650, -100]
+      "typeVersion": 2,
+      "position": [
+        650,
+        -100
+      ]
     },
     {
       "parameters": {
@@ -106,7 +125,10 @@
       "name": "Direct Reply",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [650, 100],
+      "position": [
+        650,
+        100
+      ],
       "credentials": {
         "telegramApi": {
           "id": "mufungizibot-cred-001"
@@ -122,7 +144,10 @@
       "name": "Command Log",
       "type": "n8n-nodes-base.telegram",
       "typeVersion": 1,
-      "position": [900, -100],
+      "position": [
+        900,
+        -100
+      ],
       "credentials": {
         "telegramApi": {
           "id": "mufungizibot-cred-001"
@@ -131,16 +156,78 @@
     }
   ],
   "connections": {
-    "Manual Input": { "main": [[ { "node": "Input Resolver", "type": "main", "index": 0 } ]] },
-    "Telegram Command": { "main": [[ { "node": "Input Resolver", "type": "main", "index": 0 } ]] },
-    "Input Resolver": { "main": [[ { "node": "AI Logic (Ollama)", "type": "main", "index": 0 } ]] },
-    "AI Logic (Ollama)": { "main": [[ { "node": "Is Command?", "type": "main", "index": 0 } ]] },
-    "Is Command?": {
+    "Manual Input": {
       "main": [
-        [ { "node": "Execute Script", "type": "main", "index": 0 } ],
-        [ { "node": "Direct Reply", "type": "main", "index": 0 } ]
+        [
+          {
+            "node": "Input Resolver",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     },
-    "Execute Script": { "main": [[ { "node": "Command Log", "type": "main", "index": 0 } ]] }
+    "Telegram Command": {
+      "main": [
+        [
+          {
+            "node": "Input Resolver",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Input Resolver": {
+      "main": [
+        [
+          {
+            "node": "AI Logic (Ollama)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Logic (Ollama)": {
+      "main": [
+        [
+          {
+            "node": "Is Command?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Command?": {
+      "main": [
+        [
+          {
+            "node": "Execute Script",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Direct Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Script": {
+      "main": [
+        [
+          {
+            "node": "Command Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
   }
 }
