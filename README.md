@@ -296,3 +296,7 @@ curl -X POST http://localhost:5678/webhook/manual-dispatch \
 ---
 
 *Orchestrating the sovereign lab through modular, autonomous workflows.*
+
+## License
+
+See [LICENSING.md](LICENSING.md) for the exact licensing scope and exclusions.
